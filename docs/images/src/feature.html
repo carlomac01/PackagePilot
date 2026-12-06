@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Carlo Cunanan. SPDX-License-Identifier: Apache-2.0 -->
+<!-- A feature picture: app screenshots on a themed stage (1280 x 760).
+     Query string: shot=<name>[,<narrow name>] picks screenshots from docs/images; bg=sand|paper|navy; orb=left|right.
+     Rendered by build/Render-ReadmeArt.ps1. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PackagePilot feature</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  body { --w: 1280px; --h: 760px; }
+  .o1 { width: 520px; height: 520px; top: -160px; }
+  .o2 { width: 130px; height: 130px; bottom: 40px; }
+  .o3 { width: 420px; height: 420px; bottom: -200px; }
+  body.right .o1 { right: -150px; } body.right .o2 { left: 54px; } body.right .o3 { left: -120px; }
+  body.left .o1 { left: -150px; }   body.left .o2 { right: 54px; }  body.left .o3 { right: -120px; }
+
+  .main { left: 110px; top: 64px; width: 1060px; }
+  /* With a second, narrow screenshot the wide one steps left and the narrow one overlaps it in front. */
+  body.pair .main { left: 56px; width: 860px; top: 110px; }
+  .narrow { right: 64px; top: 40px; width: 410px; z-index: 2; }
+</style>
+</head>
+<body>
+  <span class="orb light o1"></span>
+  <span class="orb ring o3"></span>
+  <span class="orb deep o2"></span>
+  <img class="shot main" alt="">
+  <script>
+    const q = new URLSearchParams(location.search);
+    const [main, narrow] = (q.get('shot') || 'distribute-light').split(',');
+    document.body.classList.add(q.get('bg') || 'sand', q.get('orb') || 'right');
+    document.querySelector('.main').src = '../' + main + '.png';
+    if (narrow) {
+      document.body.classList.add('pair');
+      const img = document.createElement('img');
+      img.className = 'shot narrow';
+      img.alt = '';
+      img.src = '../' + narrow + '.png';
+      document.body.append(img);
+    }
+  </script>
+</body>
+</html>

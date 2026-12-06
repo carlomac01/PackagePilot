@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Carlo Cunanan. SPDX-License-Identifier: Apache-2.0 -->
+<!-- Word band, after the website's scrolling band (1280 x 150). Rendered by build/Render-ReadmeArt.ps1. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PackagePilot word band</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  body { --w: 1280px; --h: 150px; display: flex; align-items: center; }
+  /* Every word fits inside the picture, spread evenly with a margin at both ends. */
+  .track {
+    display: flex; justify-content: space-between; gap: .35em; white-space: nowrap;
+    width: 100%; padding-inline: 48px;
+    font: 300 72px/1 var(--display); letter-spacing: -.03em;
+  }
+  .track span:nth-child(even) { color: transparent; -webkit-text-stroke: 1.5px var(--blue); }
+  body::before { content: ""; position: absolute; inset: 14px 0; border-block: 1px solid var(--line); }
+</style>
+</head>
+<body>
+  <div class="track">
+    <span>Files</span><span>Installers</span><span>Scripts</span><span>Detection</span><span>Logs</span>
+  </div>
+  <script>
+    // Shrink the words if they would still overflow (for example with a fallback font).
+    document.fonts.ready.then(() => {
+      const track = document.querySelector('.track');
+      let size = parseFloat(getComputedStyle(track).fontSize);
+      while (track.scrollWidth > track.clientWidth && size > 30) { size -= 2; track.style.fontSize = size + 'px'; }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PackagePilot.App/PackagePilot.App.csproj" />
+    <Project Path="src/PackagePilot.Core/PackagePilot.Core.csproj" />
+    <Project Path="src/PackagePilot.Presentation/PackagePilot.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PackagePilot.Tests/PackagePilot.Tests.csproj" />
+    <Project Path="tests/PackagePilot.UiTests/PackagePilot.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/AssetGenerator/AssetGenerator.csproj" />
+  </Folder>
+</Solution>

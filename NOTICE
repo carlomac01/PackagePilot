@@ -1,0 +1,14 @@
+PackagePilot
+Copyright 2026 Carlo Cunanan
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The PackagePilot source code and artwork in this repository are original works of Carlo Cunanan.
+Binary distributions of PackagePilot also contain third-party components that are licensed separately by
+their owners; see THIRD-PARTY-NOTICES.md and the "licenses" folder of the distribution.
+
+PackagePilot does not include or redistribute the Microsoft Win32 Content Prep Tool (IntuneWinAppUtil.exe).
+Each user downloads that tool from Microsoft and uses it under Microsoft's licence terms.
+
+PackagePilot is an independent project and is not affiliated with, sponsored by or endorsed by Microsoft
+Corporation. Microsoft, Intune, Windows and WinUI are trademarks of the Microsoft group of companies.

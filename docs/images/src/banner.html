@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Carlo Cunanan. SPDX-License-Identifier: Apache-2.0 -->
+<!-- README cover and GitHub social preview (1280 x 640). Rendered by build/Render-ReadmeArt.ps1. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PackagePilot banner</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  body { --w: 1280px; --h: 640px; }
+  .o1 { width: 620px; height: 620px; right: -170px; top: -150px; }
+  .o2 { width: 120px; height: 120px; left: 560px; top: 60px; }
+  .o3 { width: 420px; height: 420px; left: 470px; top: 330px; }
+
+  .copy { position: absolute; left: 72px; top: 64px; width: 540px; z-index: 2; }
+  .kicker { display: flex; align-items: center; gap: 14px; font-size: 17px; color: var(--muted); }
+  .kicker img { width: 44px; height: 44px; }
+  h1 {
+    margin: 34px 0 30px; font: 560 132px/.86 var(--display); letter-spacing: -.045em; white-space: nowrap;
+  }
+  h1 span { display: block; }
+  h1 .b { padding-left: 64px; }
+  p { margin: 0 0 30px; max-width: 24ch; font-size: 24px; line-height: 1.38; }
+  p strong { font-weight: 500; background: linear-gradient(var(--mist), var(--mist)) 0 92% / 100% .38em no-repeat; }
+
+  .shot { left: 640px; top: 132px; width: 760px; z-index: 1; }
+</style>
+</head>
+<body>
+  <span class="orb light o1"></span>
+  <span class="orb ring o3"></span>
+  <span class="orb deep o2"></span>
+
+  <div class="copy">
+    <div class="kicker"><img src="../../../src/PackagePilot.App/Assets/AppIcon.png" alt="">Open-source app for Windows 11</div>
+    <h1><span>Package</span><span class="b">Pilot</span></h1>
+    <p>Turn files and installers into <strong>Intune-ready</strong> Win32 packages, scripts included.</p>
+    <ul class="pills">
+      <li>Files</li><li>Installers</li><li>Detection</li><li>Uninstall</li><li class="on">.intunewin</li>
+    </ul>
+  </div>
+
+  <img class="shot" src="../install-light.png" alt="">
+  <script>
+    // Keep the title inside its column (for example with a fallback font).
+    document.fonts.ready.then(() => {
+      const title = document.querySelector('h1');
+      let size = parseFloat(getComputedStyle(title).fontSize);
+      while (title.scrollWidth > title.clientWidth && size > 60) { size -= 4; title.style.fontSize = size + 'px'; }
+    });
+  </script>
+</body>
+</html>

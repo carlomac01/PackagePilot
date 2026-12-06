@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Copyright (c) 2026 Carlo Cunanan. SPDX-License-Identifier: Apache-2.0 -->
+  <!-- PackagePilot README icon: licence. Original artwork in the carlocunanan.com palette. -->
+  <defs>
+    <radialGradient id="b" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#C9D7E2"/><stop offset="1" stop-color="#8FA8BD"/></radialGradient>
+    <radialGradient id="s" cx="70%" cy="78%" r="60%"><stop offset="0" stop-color="#1E2C3A" stop-opacity=".22"/><stop offset="1" stop-color="#1E2C3A" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="32" cy="60" rx="17" ry="2.6" fill="#1E2C3A" opacity=".16"/>
+  <circle cx="32" cy="30" r="27" fill="url(#b)"/><circle cx="32" cy="30" r="27" fill="url(#s)"/>
+  <g fill="none" stroke="#1E2C3A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M37.5 39.5H21.5V17.5h21v12"/><path d="M26 23.5h12M26 28.5h12M26 33.5h6"/><circle cx="40.5" cy="35.5" r="4.5"/><path d="m38.5 39.6-1 5.4 3-1.8 3 1.8-1-5.4"/></g>
+</svg>

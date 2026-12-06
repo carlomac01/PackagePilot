@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="PackagePilot.App.Views.AboutPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:PackagePilot.Presentation.ViewModels">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <!-- A plain full-width Grid between the ScrollViewer and the width-limited panel keeps the content centred. -->
+    <Grid>
+    <StackPanel MaxWidth="{StaticResource PageMaxWidth}" Padding="{StaticResource PagePadding}" Spacing="16">
+      <TextBlock Text="About" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
+
+      <Border Style="{StaticResource CardStyle}">
+        <Grid ColumnSpacing="20">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Image Source="ms-appx:///Assets/AppIcon.png" Width="72" Height="72" VerticalAlignment="Top"
+                 AutomationProperties.AccessibilityView="Raw" />
+          <StackPanel Grid.Column="1" Spacing="4">
+            <TextBlock Text="{x:Bind vm:AboutViewModel.ProductName}" Style="{StaticResource SubtitleTextBlockStyle}" />
+            <TextBlock Style="{StaticResource CardDescriptionStyle}">
+              <Run Text="Version" />
+              <Run Text="{x:Bind vm:AboutViewModel.Version}" />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap" Margin="0,8,0,0"
+                       Text="Prepare Win32 apps for Microsoft Intune: choose content and a destination, and PackagePilot generates install, uninstall and detection scripts and packages everything into an .intunewin file." />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <Border Style="{StaticResource CardStyle}">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Licences" Style="{StaticResource CardTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+          <TextBlock Style="{StaticResource CardDescriptionStyle}"
+                     Text="PackagePilot is open-source software licensed under the Apache License 2.0. It includes third-party components under their own licences." />
+          <!-- One full-width row per document, in the style of Windows 11 Settings. -->
+          <StackPanel Spacing="4" Margin="0,4,0,0">
+            <Button Style="{StaticResource DocumentRowButtonStyle}" Command="{x:Bind ViewModel.OpenLicenceCommand}"
+                    AutomationProperties.AutomationId="AboutLicenceButton" AutomationProperties.Name="Licence">
+              <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE8A5;" FontSize="18" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="Licence" />
+                  <TextBlock Text="Apache License 2.0: the terms PackagePilot is shared under" Style="{StaticResource CardDescriptionStyle}" />
+                </StackPanel>
+                <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" />
+              </Grid>
+            </Button>
+            <Button Style="{StaticResource DocumentRowButtonStyle}" Command="{x:Bind ViewModel.OpenNoticeCommand}"
+                    AutomationProperties.AutomationId="AboutNoticeButton" AutomationProperties.Name="Notice">
+              <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE946;" FontSize="18" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="Notice" />
+                  <TextBlock Text="Copyright and attribution notice" Style="{StaticResource CardDescriptionStyle}" />
+                </StackPanel>
+                <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" />
+              </Grid>
+            </Button>
+            <Button Style="{StaticResource DocumentRowButtonStyle}" Command="{x:Bind ViewModel.OpenNoticesCommand}"
+                    AutomationProperties.AutomationId="AboutNoticesButton" AutomationProperties.Name="Third-party notices">
+              <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE8F1;" FontSize="18" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="Third-party notices" />
+                  <TextBlock Text="Licences of the components included with PackagePilot" Style="{StaticResource CardDescriptionStyle}" />
+                </StackPanel>
+                <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" />
+              </Grid>
+            </Button>
+            <Button Style="{StaticResource DocumentRowButtonStyle}" Command="{x:Bind ViewModel.OpenDependenciesCommand}"
+                    AutomationProperties.AutomationId="AboutDependenciesButton" AutomationProperties.Name="Dependencies">
+              <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE71D;" FontSize="18" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="Dependencies" />
+                  <TextBlock Text="Every package PackagePilot uses, with its version and licence" Style="{StaticResource CardDescriptionStyle}" />
+                </StackPanel>
+                <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" />
+              </Grid>
+            </Button>
+            <Button Style="{StaticResource DocumentRowButtonStyle}" Command="{x:Bind ViewModel.OpenPrivacyCommand}"
+                    AutomationProperties.AutomationId="AboutPrivacyButton" AutomationProperties.Name="Privacy statement">
+              <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE72E;" FontSize="18" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="Privacy statement" />
+                  <TextBlock Text="What PackagePilot stores on this computer and when it uses the internet" Style="{StaticResource CardDescriptionStyle}" />
+                </StackPanel>
+                <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" />
+              </Grid>
+            </Button>
+            <Button Style="{StaticResource DocumentRowButtonStyle}" Command="{x:Bind ViewModel.OpenToolLicenceCommand}"
+                    AutomationProperties.AutomationId="AboutToolLicenceButton"
+                    AutomationProperties.Name="Content Prep Tool licence (opens in browser)">
+              <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE774;" FontSize="18" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="Content Prep Tool licence" />
+                  <TextBlock Text="Microsoft's terms for IntuneWinAppUtil.exe, opens in your browser" Style="{StaticResource CardDescriptionStyle}" />
+                </StackPanel>
+                <FontIcon Grid.Column="2" Glyph="&#xE8A7;" FontSize="12" />
+              </Grid>
+            </Button>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource CardStyle}">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Disclaimer" Style="{StaticResource CardTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+          <TextBlock Style="{StaticResource CardDescriptionStyle}"
+                     Text="PackagePilot is an independent project. It is not affiliated with, sponsored by or endorsed by Microsoft. Microsoft, Intune and Windows are trademarks of the Microsoft group of companies." />
+          <TextBlock Style="{StaticResource CardDescriptionStyle}"
+                     Text="Generated scripts are provided as-is. Review and test packages before deploying them to production devices." />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</Page>

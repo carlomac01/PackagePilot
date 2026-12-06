@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSIX manifest. The Publisher below is a development placeholder: it MUST be replaced with the subject of the
+  project owner's production code-signing certificate before a release is signed and distributed.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity
+    Name="PackagePilot"
+    Publisher="CN=PackagePilot Development"
+    Version="1.0.0.0" />
+
+  <Properties>
+    <DisplayName>PackagePilot</DisplayName>
+    <PublisherDisplayName>Carlo Cunanan</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Prepare Win32 apps for Microsoft Intune: generate install, uninstall and detection scripts and package them as .intunewin files.</Description>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-AU" />
+  </Resources>
+
+  <Applications>
+    <Application Id="App" Executable="$targetnametoken$.exe" EntryPoint="$targetentrypoint$">
+      <uap:VisualElements
+        DisplayName="PackagePilot"
+        Description="Prepare Win32 apps for Microsoft Intune"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="pkgpilot">
+            <uap:DisplayName>PackagePilot project</uap:DisplayName>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.pkgpilot</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="pkgapp">
+            <uap:DisplayName>PackagePilot app definition</uap:DisplayName>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.pkgapp</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

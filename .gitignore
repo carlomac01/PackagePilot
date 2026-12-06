@@ -1,0 +1,37 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+artifacts/
+publish/
+AppPackages/
+BundleArtifacts/
+TestResults/
+*.binlog
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.rsuser
+
+# Signing material - never commit
+*.pfx
+*.p12
+*.snk
+*.cer
+
+# Third-party tools that must not be redistributed
+IntuneWinAppUtil.exe
+
+# Local packaging output
+*.intunewin
+*.msix
+*.msixbundle
+
+# Local assistant instructions and owner records - not published
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+PROMPT.md
+docs/release/
+.publish-scan.local.txt

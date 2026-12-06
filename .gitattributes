@@ -1,0 +1,13 @@
+* text=auto
+*.cs text eol=crlf
+*.xaml text eol=crlf
+*.csproj text eol=crlf
+*.props text eol=crlf
+*.ps1 text eol=crlf
+*.md text eol=crlf
+*.png binary
+*.ico binary
+*.pdf binary
+*.cmd text eol=crlf
+*.msi binary
+*.exe binary

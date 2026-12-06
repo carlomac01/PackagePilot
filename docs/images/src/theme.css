@@ -1,0 +1,66 @@
+/* Copyright (c) 2026 Carlo Cunanan.
+   SPDX-License-Identifier: Apache-2.0
+
+   Shared look for the README artwork, taken from the carlocunanan.com palette: sand paper, muted blue spheres and
+   a navy stage. Rendered to PNG by build/Render-ReadmeArt.ps1. Fonts (SIL Open Font License) load from Google Fonts
+   at render time; the PNGs contain only the rendered text, not the fonts. */
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Instrument+Sans:wght@400..600&display=block");
+
+:root {
+  --sand: #E9E1D1; --paper: #F4EFE3; --ink: #2B2A25; --muted: #6E6A5C; --line: #CFC5B0;
+  --blue: #3F6485; --mist: #A9BCCB; --navy: #1E2C3A;
+  --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow: hidden; }
+body {
+  position: relative;
+  width: var(--w); height: var(--h);
+  background: var(--sand); color: var(--ink);
+  font: 400 18px/1.5 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Paper grain over everything, as on the website. */
+body::after {
+  content: ""; position: absolute; inset: 0; z-index: 50; pointer-events: none; opacity: .32; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .17 0 0 0 0 .16 0 0 0 0 .14 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+body.paper { background: linear-gradient(180deg, #F6F1E5, #EEE7D6); }
+body.navy {
+  color: var(--sand);
+  background:
+    radial-gradient(70% 55% at 85% 15%, #2F4760 0, transparent 70%),
+    radial-gradient(50% 40% at 8% 92%, #27405A 0, transparent 70%),
+    var(--navy);
+}
+body.navy::after { opacity: .18; mix-blend-mode: soft-light; }
+
+/* Spheres */
+.orb { position: absolute; border-radius: 50%; }
+.orb.light {
+  background: radial-gradient(circle at 35% 30%, #C9D7E2, #8FA8BD);
+  box-shadow: 0 50px 90px -30px rgba(30,44,58,.45), inset -20px -30px 60px rgba(30,44,58,.18);
+}
+.orb.deep {
+  background: radial-gradient(circle at 35% 30%, #5B84A6, #2F4C68);
+  box-shadow: 0 30px 50px -20px rgba(30,44,58,.55);
+}
+.orb.ring { border: 1.5px solid rgba(63,100,133,.55); }
+body.navy .orb.ring { border-color: rgba(169,188,203,.35); }
+
+/* A screenshot of the app window, with the soft navy shadow used on the website. */
+.shot {
+  position: absolute; display: block; border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(30,44,58,.12), 0 50px 90px -35px rgba(30,44,58,.55), 0 18px 36px -24px rgba(30,44,58,.35);
+}
+body.navy .shot { box-shadow: 0 0 0 1px rgba(169,188,203,.18), 0 60px 100px -30px rgba(0,0,0,.65); }
+
+.pills { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.pills li { padding: 7px 16px; border: 1px solid var(--line); border-radius: 99px; font-size: 16px; background: rgba(244,239,227,.6); }
+.pills li.on { background: var(--navy); border-color: var(--navy); color: var(--sand); }
+
+.outline { color: transparent; -webkit-text-stroke: 1.5px var(--blue); }

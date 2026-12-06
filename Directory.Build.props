@@ -1,0 +1,40 @@
+<Project>
+  <!-- Settings shared by every project in the repository. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true' or '$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+    <!-- Release builds never embed this machine's folder layout (PDB and source paths become /_/). -->
+    <PathMap Condition="'$(ContinuousIntegrationBuild)' == 'true'">$(MSBuildThisFileDirectory)=/_/</PathMap>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+
+    <!-- Product metadata -->
+    <Product>PackagePilot</Product>
+    <Company>Carlo Cunanan</Company>
+    <Copyright>Copyright (c) 2026 Carlo Cunanan</Copyright>
+    <Version>1.0.0</Version>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <NeutralLanguage>en-AU</NeutralLanguage>
+  </PropertyGroup>
+
+  <!--
+    DevHostBuild: a framework-dependent build of the app that can be started with "dotnet exec PackagePilot.dll".
+    Used to inspect the UI where Windows blocks new, unsigned .exe files (for example Smart App Control). It
+    uses separate output folders so it never mixes with the self-contained release build. See docs/DEVELOPMENT.md.
+  -->
+  <PropertyGroup Condition="'$(DevHostBuild)' == 'true'">
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)artifacts\devhost\$(MSBuildProjectName)\obj\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)artifacts\devhost\$(MSBuildProjectName)\bin\</BaseOutputPath>
+    <!-- Keep the regular build's obj/bin folders out of the compile globs. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj\**;bin\**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>

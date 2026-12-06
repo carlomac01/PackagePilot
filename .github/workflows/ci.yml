@@ -1,0 +1,82 @@
+# Continuous integration for PackagePilot.
+# Runs on every push and pull request: restore, Release build (warnings are errors), tests (including real Windows
+# PowerShell 5.1 runs of the generated scripts), dependency vulnerability audit, secret scan, SBOM and unsigned release
+# artifacts. Publishing and signing are manual.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: true
+
+jobs:
+  # gitleaks-action supports Linux runners only, so the secret scan runs in its own job.
+  secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore PackagePilot.slnx
+
+      - name: Build (Release)
+        run: dotnet build PackagePilot.slnx -c Release --no-restore
+
+      # Tests that need Microsoft's Content Prep Tool skip themselves when PACKAGEPILOT_TEST_TOOL is not set.
+      - name: Unit and integration tests
+        run: dotnet test --project tests/PackagePilot.Tests -c Release --no-build --report-xunit-trx --results-directory artifacts/test-results
+
+      - name: Dependency vulnerability audit
+        shell: pwsh
+        run: |
+          $report = dotnet list PackagePilot.slnx package --vulnerable --include-transitive 2>&1
+          $report
+          if ($report -match 'has the following vulnerable packages') { throw 'Vulnerable packages found.' }
+
+      - name: Release artifacts (unsigned) and SBOM
+        shell: pwsh
+        run: ./build/Build-Release.ps1 -SkipTests
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: packagepilot-release-unsigned
+          path: |
+            artifacts/release/
+            artifacts/test-results/
+          if-no-files-found: error

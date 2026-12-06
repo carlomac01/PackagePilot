@@ -1,0 +1,105 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <RootNamespace>PackagePilot.App</RootNamespace>
+    <AssemblyName>PackagePilot</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+    <UseWinUI>true</UseWinUI>
+    <!-- Required by source-generated P/Invoke (LibraryImport); no unsafe code is written by hand. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(PROCESSOR_ARCHITECTURE)' == 'ARM64'">win-arm64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+
+    <!-- Unpackaged by default (portable build). Build with -p:PackagingMode=Msix to produce an MSIX package. -->
+    <WindowsPackageType Condition="'$(PackagingMode)' != 'Msix'">None</WindowsPackageType>
+    <WindowsAppSDKSelfContained Condition="'$(DevHostBuild)' != 'true'">true</WindowsAppSDKSelfContained>
+    <WindowsAppSDKSelfContained Condition="'$(DevHostBuild)' == 'true'">false</WindowsAppSDKSelfContained>
+    <DevHostWindowsAppSdkVersion Condition="'$(DevHostWindowsAppSdkVersion)' == ''">2.6.4</DevHostWindowsAppSdkVersion>
+    <DefineConstants Condition="'$(DevHostBuild)' == 'true'">$(DefineConstants);DEVHOST</DefineConstants>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <GenerateAppInstallerFile>false</GenerateAppInstallerFile>
+    <AppxBundle>Never</AppxBundle>
+
+    <!-- WinRT interop generated code is not trim-safe enough to justify trimming for a desktop app. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishReadyToRun Condition="'$(Configuration)' == 'Release'">true</PublishReadyToRun>
+  </PropertyGroup>
+
+  <!-- Release flavour: self-contained Windows App SDK (no runtime installation needed on user devices). -->
+  <ItemGroup Condition="'$(DevHostBuild)' != 'true'">
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
+  </ItemGroup>
+
+  <!--
+    DevHostBuild flavour (local UI verification only, never shipped): framework-dependent, pinned to a Windows
+    App Runtime servicing release installed on the development PC. See docs/DEVELOPMENT.md.
+  -->
+  <ItemGroup Condition="'$(DevHostBuild)' == 'true'">
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" VersionOverride="$(DevHostWindowsAppSdkVersion)" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" VersionOverride="$(DevHostWindowsAppSdkVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+    <PackageReference Include="Markdig" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PackagePilot.Core\PackagePilot.Core.csproj" />
+    <ProjectReference Include="..\PackagePilot.Presentation\PackagePilot.Presentation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\**\*.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\AppIcon.ico" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Licence and notice files ship with every build so they are available offline (About page). -->
+    <Content Include="..\..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\LICENSE')" />
+    <Content Include="..\..\NOTICE" Link="NOTICE" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\NOTICE')" />
+    <Content Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\THIRD-PARTY-NOTICES.md')" />
+    <Content Include="..\..\PRIVACY.md" Link="PRIVACY.md" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\PRIVACY.md')" />
+    <Content Include="..\..\DEPENDENCIES.md" Link="DEPENDENCIES.md" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\DEPENDENCIES.md')" />
+  </ItemGroup>
+
+  <!--
+    Licence terms and third-party notices of redistributed Microsoft components travel with every build
+    (Windows App SDK licence s.3(b) and s.4(c); WebView2 BSD notice; .NET runtime notices).
+  -->
+  <PropertyGroup>
+    <WindowsAppSdkNoticeVersion>2.6.5</WindowsAppSdkNoticeVersion>
+    <WebView2NoticeVersion>1.0.3719.77</WebView2NoticeVersion>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DevHostBuild)' != 'true'">
+    <Content Include="$(NuGetPackageRoot)microsoft.windowsappsdk.winui\$(WindowsAppSdkNoticeVersion)\license.txt" Link="licenses\WindowsAppSDK\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(NuGetPackageRoot)microsoft.windowsappsdk.winui\$(WindowsAppSdkNoticeVersion)\NOTICE.txt" Link="licenses\WindowsAppSDK\NOTICE-WinUI.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(NuGetPackageRoot)microsoft.windowsappsdk.base\$(WindowsAppSdkNoticeVersion)\NOTICE.txt" Link="licenses\WindowsAppSDK\NOTICE-Base.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(NuGetPackageRoot)microsoft.web.webview2\$(WebView2NoticeVersion)\LICENSE.txt" Link="licenses\WebView2\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(NuGetPackageRoot)microsoft.web.webview2\$(WebView2NoticeVersion)\NOTICE.txt" Link="licenses\WebView2\NOTICE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Self-contained builds redistribute the .NET runtime: include its licence and third-party notices. -->
+  <Target Name="IncludeDotNetRuntimeNotices" AfterTargets="ResolveFrameworkReferences" Condition="'$(SelfContained)' == 'true'">
+    <ItemGroup>
+      <_PackagePilotRuntimePack Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'" />
+      <Content Include="%(_PackagePilotRuntimePack.PackageDirectory)\LICENSE.TXT" Link="licenses\dotnet\LICENSE.txt"
+               CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+      <Content Include="%(_PackagePilotRuntimePack.PackageDirectory)\THIRD-PARTY-NOTICES.TXT" Link="licenses\dotnet\THIRD-PARTY-NOTICES.txt"
+               CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup Condition="'$(PackagingMode)' == 'Msix'">
+    <Manifest Include="Package.appxmanifest" />
+  </ItemGroup>
+
+</Project>
