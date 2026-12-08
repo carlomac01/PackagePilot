@@ -7,6 +7,24 @@
 | `PackagePilot-<ver>-<rid>-portable.zip` | `Install-PackagePilot.ps1`, or extract manually | Self-contained (.NET and Windows App SDK). Per-user, no admin rights, no certificate trust needed. |
 | `PackagePilot-<ver>-<rid>[-unsigned].msix` | Double-click, `Add-AppxPackage`, Intune or winget | Preferred for managed deployment. Must be signed by a certificate the device trusts. |
 
+It also copies `Install-PackagePilot.ps1` into the release folder and writes a CycloneDX SBOM and `SHA256SUMS.txt`
+covering every file.
+
+## How releases are published
+
+Releases are built by the **Release** workflow (`.github/workflows/release.yml`), started by hand for a version on
+`main`. On a GitHub-hosted runner it checks that the version matches `Directory.Build.props` and has a dated
+CHANGELOG entry, then runs the tests and `Build-Release.ps1 -SkipMsix`. It records a build provenance attestation for
+every file in `SHA256SUMS.txt` and creates a **draft** release. The maintainer reviews the draft and publishes it;
+publishing creates the `v<version>` tag on the built commit.
+
+Anyone can check a download:
+
+```powershell
+Get-FileHash .\PackagePilot-1.0.0-win-x64-portable.zip              # compare with SHA256SUMS.txt
+gh attestation verify .\PackagePilot-1.0.0-win-x64-portable.zip --repo carlomac01/PackagePilot
+```
+
 ## Portable install, upgrade and uninstall
 
 ```powershell
@@ -23,11 +41,14 @@ publisher (`-Publisher`, default "Carlo Cunanan"), install date and size. **Unin
 script, which refuses to remove the app while it is running. The script never deletes a folder it did not
 create.
 
-## Signing (release blocker)
+## Signing
 
-Releases must be signed with the **project owner's production code-signing certificate**, for example
-an OV/EV certificate or Azure Trusted Signing. Development or self-signed certificates must never be used
-for public releases.
+Version 1.0.0 is published **unsigned**, as portable ZIPs only, with SHA-256 checksums and build provenance (the
+maintainer's decision, 2026-12-08). An unsigned MSIX cannot be installed without trusting a certificate, so the MSIX is
+published once a production certificate is in place.
+
+Signed releases must use the **project owner's production code-signing certificate**, for example an OV/EV
+certificate or Azure Trusted Signing. Development or self-signed certificates must never be used for public releases.
 
 1. Set the `Publisher` attribute in `src/PackagePilot.App/Package.appxmanifest` to the exact subject of
    the signing certificate. It is currently the placeholder `CN=PackagePilot Development`.

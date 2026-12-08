@@ -3,20 +3,21 @@
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en-AU/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] – Unreleased
+## [1.0.0] – 2026-12-08
 
 First release.
 
-### Fixed
-- After switching between light and dark theme while the app was open, warning banners kept their old colours (a
-  light banner with white text on a dark page), the title-bar text stayed dark, and tables in the document viewer used
-  the wrong theme. Code-built elements now take brushes for the theme in use.
-- A stray shortcut tooltip ("Ctrl+N") could appear over the page title.
+### Known limitations
+- The release is not code-signed. It is published as a portable ZIP for x64 and ARM64 with SHA-256 checksums and
+  GitHub build provenance. The MSIX will follow once a production signing certificate is in place.
+- Tested on a real Intune-managed device (Windows 11, ARM64): file distribution, MSI, PowerShell and batch
+  installers, steps before and after the installer, the licence key, failure reporting and uninstall. Not yet
+  tested on a device: `.exe` installers (covered by automated tests with test installers) and Intune supersedence.
 
 ### Added
 - Install app steps for scenarios such as Adobe Creative Cloud and Acrobat:
   - **Start services**: starts only stopped services, skipping running and disabled ones.
-  - Service steps now handle each service on its own and report all failures at the end.
+  - Service steps handle each service on its own and report all failures at the end.
   - **Success exit codes** per command and uninstaller step, so a second setup can return 3010.
   - **Copy package files** can copy everything in the package (`*`) or a folder's contents.
 - **Install app** page for wrapping installers (.exe, .msi, .ps1, .cmd, .bat) in an `.intunewin`:
@@ -34,12 +35,12 @@ First release.
 - Install app definitions can be saved and reopened (`*.pkgapp`, Ctrl+N/O/S, "Open with" and the MSIX file
   association). Licence keys are never written to the file; reopening asks for the key again and building is
   blocked until it is entered.
-- The file-copy page is now called **Distribute files** to set it apart from **Install app**.
+- **Distribute files** page for copying files and folders to every device.
 - **Extract package** page: open an existing `.intunewin`, see its setup file, size and tool version, and
   extract its original files to a chosen folder. It verifies the integrity code and content digest, and
   is protected against path traversal, links and oversized content.
 - In-app document viewer for the licence, notice, third-party notices, dependencies and privacy statement.
-  It shows formatted headings, tables, lists and links in light and dark themes, replacing Notepad.
+  It shows formatted headings, tables, lists and links in light and dark themes.
 - Installed apps registration (version, publisher, install date, Uninstall) for the per-user installer.
 - WinUI 3 desktop app with Windows 11 Fluent design, Mica, light and dark themes, keyboard accelerators and
   screen-reader labels.
@@ -65,3 +66,5 @@ First release.
 - When Windows refuses to start an installer or a step's program (for example a Defender attack surface
   reduction rule, Smart App Control, App Control for Business or AppLocker), the device log says so and names the
   Event Viewer logs that show which feature blocked it.
+
+[1.0.0]: https://github.com/carlomac01/PackagePilot/releases/tag/v1.0.0

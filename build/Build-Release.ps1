@@ -11,7 +11,7 @@
       3. Fail on any known-vulnerable direct or transitive NuGet package.
       4. Publish PackagePilot self-contained (.NET and Windows App SDK) for each runtime.
       5. Create a portable ZIP per runtime and, unless -SkipMsix, an unsigned MSIX per runtime.
-      6. Generate a CycloneDX SBOM and SHA-256 checksums.
+      6. Copy installer\Install-PackagePilot.ps1, then generate a CycloneDX SBOM and SHA-256 checksums.
 
     Artifacts are written to artifacts\release. Packages are NOT signed: sign them with the project owner's
     production certificate (see installer\README.md) before distribution.
@@ -81,7 +81,7 @@ if (-not $SkipTests) {
             dotnet exec $tests.FullName -xml (Join-Path $release 'test-results.xml')
         }
         else {
-            dotnet test --solution $solution -c Release --no-build --project (Join-Path $root 'tests\PackagePilot.Tests\PackagePilot.Tests.csproj')
+            dotnet test --project (Join-Path $root 'tests\PackagePilot.Tests\PackagePilot.Tests.csproj') -c Release --no-build
         }
     }
 }
@@ -156,6 +156,9 @@ foreach ($rid in $RuntimeIdentifiers) {
         }
     }
 }
+
+# The portable ZIPs are installed with this script, so it ships beside them (and is covered by SHA256SUMS.txt).
+Copy-Item (Join-Path $root 'installer\Install-PackagePilot.ps1') $release
 
 Invoke-Step 'SBOM (CycloneDX)' {
     dotnet dotnet-CycloneDX $appProject --output $release --filename 'PackagePilot.sbom.cdx.json' --output-format Json `

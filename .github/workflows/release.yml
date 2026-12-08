@@ -1,0 +1,117 @@
+# Builds a PackagePilot release from main and creates a DRAFT GitHub release with the portable ZIPs, the install script,
+# the SBOM and SHA-256 checksums, and a build provenance attestation for every file. Nothing is public until the
+# maintainer reviews the draft and publishes it; publishing creates the v<version> tag on the built commit.
+# The release is unsigned (see installer/README.md), so no MSIX is published.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, for example 1.0.0 (must match <Version> in Directory.Build.props)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: true
+
+jobs:
+  release:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    permissions:
+      contents: write      # create the draft release
+      id-token: write      # sign the provenance attestation
+      attestations: write  # store the attestation
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check the version
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -ne 'refs/heads/main') { throw 'Releases are built from main only.' }
+          if ($env:VERSION -notmatch '^\d+\.\d+\.\d+$') { throw "Version '$env:VERSION' is not MAJOR.MINOR.PATCH." }
+          [xml]$props = Get-Content Directory.Build.props
+          $projectVersion = ($props.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
+          if ($projectVersion -ne $env:VERSION) { throw "Directory.Build.props has version $projectVersion, not $env:VERSION." }
+          $heading = Select-String -Path CHANGELOG.md -Encoding utf8 -Pattern ('^## \[' + [regex]::Escape($env:VERSION) + '\] – \d{4}-\d{2}-\d{2}$')
+          if (-not $heading) { throw "CHANGELOG.md has no dated entry for $env:VERSION." }
+          if (git ls-remote --tags origin "refs/tags/v$env:VERSION") { throw "Tag v$env:VERSION already exists." }
+          gh release view "v$env:VERSION" *> $null
+          if ($LASTEXITCODE -eq 0) { throw "A release v$env:VERSION already exists (it may be a draft)." }
+          $global:LASTEXITCODE = 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Build, test, audit and package
+        shell: pwsh
+        run: ./build/Build-Release.ps1 -SkipMsix
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-checksums: artifacts/release/SHA256SUMS.txt
+
+      - name: Create draft release
+        shell: pwsh
+        run: |
+          $lines = Get-Content CHANGELOG.md -Encoding utf8
+          $start = [array]::FindIndex($lines, [Predicate[string]] { param($l) $l.StartsWith("## [$env:VERSION]") })
+          if ($start -lt 0) { throw "No CHANGELOG entry for $env:VERSION." }
+          $end = $lines.Count
+          for ($i = $start + 1; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '^## \[|^\[\d') { $end = $i; break } }
+          $changes = ($lines[($start + 1)..($end - 1)] -join "`n").Trim()
+          $zip = "PackagePilot-$env:VERSION-win-x64-portable.zip"
+          $notes = @"
+          $changes
+
+          ## Install
+
+          Download ``Install-PackagePilot.ps1``, ``SHA256SUMS.txt`` and the portable ZIP for your device (``win-x64`` or
+          ``win-arm64``), then in Windows PowerShell:
+
+          ``````powershell
+          Get-FileHash .\Install-PackagePilot.ps1, .\$zip    # compare with SHA256SUMS.txt
+          Unblock-File .\Install-PackagePilot.ps1
+          .\Install-PackagePilot.ps1 -ZipPath .\$zip -ExpectedSha256 <hash of the ZIP from SHA256SUMS.txt>
+          ``````
+
+          PackagePilot also needs Microsoft's Win32 Content Prep Tool, which it downloads for you from Microsoft after you
+          accept Microsoft's licence. The tool is not included in this release.
+
+          ## Verify
+
+          These files are **not code-signed**. Windows may warn before running them, and Smart App Control or an App
+          Control policy can block them. Every file was built by GitHub Actions from commit $env:GITHUB_SHA, and its
+          provenance can be checked with the GitHub CLI:
+
+          ``````powershell
+          gh attestation verify .\$zip --repo $env:GITHUB_REPOSITORY
+          ``````
+
+          ``PackagePilot.sbom.cdx.json`` lists every component (CycloneDX) and ``vulnerability-report.txt`` is the
+          dependency audit from this build. The ``-symbols.zip`` files hold debugging symbols and are not needed to run
+          PackagePilot.
+          "@
+          Set-Content -Path release-notes.md -Value $notes -Encoding utf8
+          $files = Get-ChildItem artifacts/release -File | ForEach-Object FullName
+          gh release create "v$env:VERSION" $files --draft --target $env:GITHUB_SHA --title "PackagePilot $env:VERSION" --notes-file release-notes.md
+          if ($LASTEXITCODE -ne 0) { throw 'Creating the draft release failed.' }
