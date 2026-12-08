@@ -14,6 +14,9 @@
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.15" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
+    <!-- Installers (installer/Msi, installer/Setup; the WiX SDK version is in their Sdk attribute) -->
+    <PackageVersion Include="WixToolset.UI.wixext" Version="7.0.1" />
+    <PackageVersion Include="WixToolset.BootstrapperApplications.wixext" Version="7.0.1" />
     <!-- Tests -->
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>

@@ -1,0 +1,22 @@
+<Project Sdk="WixToolset.Sdk/7.0.1">
+  <!--
+    Builds PackagePilot-<version>-<platform>-setup.exe, a setup program that installs the MSI. Called by
+    build/Build-Release.ps1 after the MSI:
+      dotnet build installer/Setup -c Release -p:InstallerPlatform=x64 -p:MsiPath=<path to the .msi>
+  -->
+  <PropertyGroup>
+    <OutputType>Bundle</OutputType>
+    <!-- The project owner accepted the WiX v7 Open Source Maintenance Fee EULA on 2026-12-08. -->
+    <AcceptEula>wix7</AcceptEula>
+    <OutputName>PackagePilot-$(Version)-$(InstallerPlatform)-setup</OutputName>
+    <DefineConstants>MsiPath=$(MsiPath);ProductVersion=$(Version)</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.BootstrapperApplications.wixext" />
+  </ItemGroup>
+
+  <Target Name="CheckMsiPath" BeforeTargets="Build">
+    <Error Condition="'$(MsiPath)' == '' or !Exists('$(MsiPath)')" Text="Set MsiPath to the PackagePilot .msi to install." />
+  </Target>
+</Project>

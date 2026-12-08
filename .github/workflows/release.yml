@@ -1,7 +1,7 @@
-# Builds a PackagePilot release from main and creates a DRAFT GitHub release with the portable ZIPs, the install script,
-# the SBOM and SHA-256 checksums, and a build provenance attestation for every file. Nothing is public until the
-# maintainer reviews the draft and publishes it; publishing creates the v<version> tag on the built commit.
-# The release is unsigned (see installer/README.md), so no MSIX is published.
+# Builds a PackagePilot release from main and creates a DRAFT GitHub release with just the installers: a setup .exe and
+# an .msi for x64 and ARM64. Their SHA-256 checksums go in the release notes and each gets a build provenance
+# attestation. Nothing is public until the maintainer reviews the draft and publishes it; publishing creates the
+# v<version> tag on the built commit. The release is unsigned (see installer/README.md), so no MSIX is published.
 name: Release
 
 on:
@@ -68,7 +68,9 @@ jobs:
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v4
         with:
-          subject-checksums: artifacts/release/SHA256SUMS.txt
+          subject-path: |
+            artifacts/release/*.msi
+            artifacts/release/*-setup.exe
 
       - name: Create draft release
         shell: pwsh
@@ -79,39 +81,44 @@ jobs:
           $end = $lines.Count
           for ($i = $start + 1; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '^## \[|^\[\d') { $end = $i; break } }
           $changes = ($lines[($start + 1)..($end - 1)] -join "`n").Trim()
-          $zip = "PackagePilot-$env:VERSION-win-x64-portable.zip"
+          $installers = @(Get-ChildItem artifacts/release -File | Where-Object { $_.Name -like '*.msi' -or $_.Name -like '*-setup.exe' } | Sort-Object Name)
+          if ($installers.Count -ne 4) { throw "Expected 4 installers, found $($installers.Count)." }
+          $sums = ($installers | ForEach-Object { '| `{0}` | `{1}` |' -f $_.Name, (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }) -join "`n"
+          $v = $env:VERSION
           $notes = @"
+          ## Download
+
+          | File | For |
+          |---|---|
+          | ``PackagePilot-$v-x64-setup.exe`` | Most Windows PCs. Double-click to install. |
+          | ``PackagePilot-$v-x64.msi`` | The same as a Windows Installer package, for example to deploy with Intune. |
+          | ``PackagePilot-$v-arm64-setup.exe`` | Windows on ARM devices (for example Snapdragon laptops). |
+          | ``PackagePilot-$v-arm64.msi`` | Windows on ARM, as a Windows Installer package. |
+
+          PackagePilot installs for the current user, with no administrator rights, and appears in the Start menu and in
+          **Settings > Apps > Installed apps**, where you can uninstall it. A newer installer upgrades it in place.
+          PackagePilot then downloads Microsoft's Win32 Content Prep Tool for you, after you accept Microsoft's licence;
+          the tool is not included here.
+
+          ## Not code-signed yet
+
+          Windows SmartScreen may say "Windows protected your PC": select **More info**, then **Run anyway**. Smart App
+          Control or an organisation's App Control policy can block unsigned installers. The installers were built by
+          GitHub Actions from commit $env:GITHUB_SHA. Check a download against these SHA-256 checksums
+          (``Get-FileHash <file>``), or verify its provenance with ``gh attestation verify <file> --repo $env:GITHUB_REPOSITORY``.
+
+          | File | SHA-256 |
+          |---|---|
+          $sums
+
+          ## Changes
+
           $changes
 
-          ## Install
-
-          Download ``Install-PackagePilot.ps1``, ``SHA256SUMS.txt`` and the portable ZIP for your device (``win-x64`` or
-          ``win-arm64``), then in Windows PowerShell:
-
-          ``````powershell
-          Get-FileHash .\Install-PackagePilot.ps1, .\$zip    # compare with SHA256SUMS.txt
-          Unblock-File .\Install-PackagePilot.ps1
-          .\Install-PackagePilot.ps1 -ZipPath .\$zip -ExpectedSha256 <hash of the ZIP from SHA256SUMS.txt>
-          ``````
-
-          PackagePilot also needs Microsoft's Win32 Content Prep Tool, which it downloads for you from Microsoft after you
-          accept Microsoft's licence. The tool is not included in this release.
-
-          ## Verify
-
-          These files are **not code-signed**. Windows may warn before running them, and Smart App Control or an App
-          Control policy can block them. Every file was built by GitHub Actions from commit $env:GITHUB_SHA, and its
-          provenance can be checked with the GitHub CLI:
-
-          ``````powershell
-          gh attestation verify .\$zip --repo $env:GITHUB_REPOSITORY
-          ``````
-
-          ``PackagePilot.sbom.cdx.json`` lists every component (CycloneDX) and ``vulnerability-report.txt`` is the
-          dependency audit from this build. The ``-symbols.zip`` files hold debugging symbols and are not needed to run
-          PackagePilot.
+          The installers contain parts of the WiX Toolset (Copyright (c) .NET Foundation and contributors, Microsoft
+          Reciprocal License); its source code is at https://github.com/wixtoolset/wix/tree/v7.0.1. Third-party notices
+          are in ``THIRD-PARTY-NOTICES.md`` in the installation folder and in this repository.
           "@
           Set-Content -Path release-notes.md -Value $notes -Encoding utf8
-          $files = Get-ChildItem artifacts/release -File | ForEach-Object FullName
-          gh release create "v$env:VERSION" $files --draft --target $env:GITHUB_SHA --title "PackagePilot $env:VERSION" --notes-file release-notes.md
+          gh release create "v$v" $installers.FullName --draft --target $env:GITHUB_SHA --title "PackagePilot $v" --notes-file release-notes.md
           if ($LASTEXITCODE -ne 0) { throw 'Creating the draft release failed.' }

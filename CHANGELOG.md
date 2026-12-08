@@ -8,13 +8,15 @@ and versions follow [Semantic Versioning](https://semver.org/).
 First release.
 
 ### Known limitations
-- The release is not code-signed. It is published as a portable ZIP for x64 and ARM64 with SHA-256 checksums and
-  GitHub build provenance. The MSIX will follow once a production signing certificate is in place.
+- The installers are not code-signed yet, so Windows SmartScreen may warn before installing. Each comes with a
+  SHA-256 checksum and GitHub build provenance. The MSIX will follow once a production signing certificate is in place.
 - Tested on a real Intune-managed device (Windows 11, ARM64): file distribution, MSI, PowerShell and batch
   installers, steps before and after the installer, the licence key, failure reporting and uninstall. Not yet
   tested on a device: `.exe` installers (covered by automated tests with test installers) and Intune supersedence.
 
 ### Added
+- Installers for x64 and ARM64: a setup `.exe` and an `.msi`. Both install for the current user without administrator
+  rights, add a Start menu shortcut and an Installed apps entry, and upgrade earlier versions in place.
 - Install app steps for scenarios such as Adobe Creative Cloud and Acrobat:
   - **Start services**: starts only stopped services, skipping running and disabled ones.
   - Service steps handle each service on its own and report all failures at the end.

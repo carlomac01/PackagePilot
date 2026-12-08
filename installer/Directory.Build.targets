@@ -1,0 +1,23 @@
+<Project>
+  <!--
+    Optional code signing for the installers, used by build/Build-Release.ps1 -CertificateThumbprint. When SignOutput is
+    true, WiX calls SignMsi for the .msi, SignBundleEngine for the setup engine (before the MSI is attached) and
+    SignBundle for the finished setup.exe.
+  -->
+  <PropertyGroup Condition="'$(SigningCertificateThumbprint)' != ''">
+    <SignOutput>true</SignOutput>
+    <SignCommand>"$(SignToolPath)" sign /sha1 $(SigningCertificateThumbprint) /fd SHA256 /tr $(SigningTimestampUrl) /td SHA256 /s My</SignCommand>
+  </PropertyGroup>
+
+  <Target Name="SignMsi">
+    <Exec Command="$(SignCommand) &quot;%(SignMsi.FullPath)&quot;" />
+  </Target>
+
+  <Target Name="SignBundleEngine">
+    <Exec Command="$(SignCommand) &quot;%(SignBundleEngine.FullPath)&quot;" />
+  </Target>
+
+  <Target Name="SignBundle">
+    <Exec Command="$(SignCommand) &quot;%(SignBundle.FullPath)&quot;" />
+  </Target>
+</Project>

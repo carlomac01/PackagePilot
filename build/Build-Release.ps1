@@ -9,19 +9,21 @@
       1. Restore and build the solution in Release (warnings are errors).
       2. Run the unit and integration tests.
       3. Fail on any known-vulnerable direct or transitive NuGet package.
-      4. Publish PackagePilot self-contained (.NET and Windows App SDK) for each runtime.
-      5. Create a portable ZIP per runtime and, unless -SkipMsix, an unsigned MSIX per runtime.
-      6. Copy installer\Install-PackagePilot.ps1, then generate a CycloneDX SBOM and SHA-256 checksums.
+      4. Generate a CycloneDX SBOM (also shipped inside the app folder).
+      5. Publish PackagePilot self-contained (.NET and Windows App SDK) for each runtime.
+      6. Per runtime: a portable ZIP; unless -SkipInstallers, an .msi and a setup .exe (installer\Msi, installer\Setup);
+         unless -SkipMsix, an MSIX.
+      7. Copy installer\Install-PackagePilot.ps1 (for the ZIPs) and write SHA-256 checksums.
 
-    Artifacts are written to artifacts\release. Packages are NOT signed: sign them with the project owner's
-    production certificate (see installer\README.md) before distribution.
+    Artifacts are written to artifacts\release. Without -CertificateThumbprint nothing is signed (see installer\README.md).
 
 .PARAMETER UseDotnetHost
     Run tests with 'dotnet exec' instead of 'dotnet test' (for Windows setups that block new, unsigned .exe files).
 
 .PARAMETER CertificateThumbprint
     Optional. Thumbprint of the project owner's production code-signing certificate in Cert:\CurrentUser\My.
-    When supplied, PackagePilot binaries are signed before zipping and each MSIX is signed after packaging.
+    When supplied, PackagePilot binaries are signed before packaging, and each .msi, setup .exe (engine and bundle)
+    and MSIX is signed.
     The MSIX manifest Publisher must equal the certificate subject. Never use a development certificate here.
 
 .PARAMETER TimestampUrl
@@ -32,6 +34,7 @@ param(
     [string[]]$RuntimeIdentifiers = @('win-x64', 'win-arm64'),
     [switch]$SkipTests,
     [switch]$SkipMsix,
+    [switch]$SkipInstallers,
     [switch]$UseDotnetHost,
     [string]$CertificateThumbprint,
     [string]$TimestampUrl
@@ -52,13 +55,17 @@ function Invoke-Step([string]$Name, [scriptblock]$Action) {
     if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "$Name failed with exit code $LASTEXITCODE." }
 }
 
-function Invoke-Sign([string[]]$Files) {
-    if (-not $CertificateThumbprint) { return }
+function Get-SignTool {
     $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
     $signtool = Get-ChildItem (Join-Path $env:USERPROFILE '.nuget\packages\microsoft.windows.sdk.buildtools') -Recurse -Filter 'signtool.exe' |
         Where-Object { $_.Directory.Name -eq $arch } | Sort-Object FullName -Descending | Select-Object -First 1
     if (-not $signtool) { throw 'signtool.exe not found (restore Microsoft.Windows.SDK.BuildTools first).' }
-    & $signtool.FullName sign /sha1 $CertificateThumbprint /fd SHA256 /tr $TimestampUrl /td SHA256 /s My $Files
+    $signtool.FullName
+}
+
+function Invoke-Sign([string[]]$Files) {
+    if (-not $CertificateThumbprint) { return }
+    & (Get-SignTool) sign /sha1 $CertificateThumbprint /fd SHA256 /tr $TimestampUrl /td SHA256 /s My $Files
     if ($LASTEXITCODE -ne 0) { throw "Signing failed with exit code $LASTEXITCODE." }
 }
 
@@ -95,6 +102,12 @@ Invoke-Step 'Dependency vulnerability audit' {
     }
 }
 
+Invoke-Step 'SBOM (CycloneDX)' {
+    dotnet dotnet-CycloneDX $appProject --output $release --filename 'PackagePilot.sbom.cdx.json' --output-format Json `
+        --set-name PackagePilot --set-version $version --set-type Application
+}
+$sbom = Join-Path $release 'PackagePilot.sbom.cdx.json'
+
 foreach ($rid in $RuntimeIdentifiers) {
     $arch = $rid.Split('-')[1]
     $publish = Join-Path $publishRoot $rid
@@ -107,6 +120,9 @@ foreach ($rid in $RuntimeIdentifiers) {
     $symbols = Join-Path $release "PackagePilot-$version-$rid-symbols.zip"
     Get-ChildItem $publish -Filter 'PackagePilot*.pdb' | Compress-Archive -DestinationPath $symbols -Force
     Get-ChildItem $publish -Filter '*.pdb' | Remove-Item -Force
+
+    # Every package carries its component list beside LICENSE and THIRD-PARTY-NOTICES.md.
+    Copy-Item $sbom $publish
 
     foreach ($required in 'PackagePilot.exe', 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.md', 'PRIVACY.md') {
         if (-not (Test-Path (Join-Path $publish $required))) { throw "Publish output for $rid is missing $required." }
@@ -141,6 +157,28 @@ foreach ($rid in $RuntimeIdentifiers) {
         if ($actual -ne $expected) { throw "ZIP for $rid has $actual files; expected $expected." }
     }
 
+    if (-not $SkipInstallers) {
+        Invoke-Step "Installers (.msi and setup .exe) $rid" {
+            $installerOut = Join-Path $root "artifacts\installer\$rid"
+            Remove-Item -LiteralPath $installerOut -Recurse -Force -ErrorAction SilentlyContinue
+            $signing = @()
+            if ($CertificateThumbprint) {
+                $signing = @("-p:SigningCertificateThumbprint=$CertificateThumbprint", "-p:SigningTimestampUrl=$TimestampUrl", "-p:SignToolPath=$(Get-SignTool)")
+            }
+
+            dotnet build (Join-Path $root 'installer\Msi\PackagePilot.Msi.wixproj') -c Release --no-incremental --nologo `
+                "-p:InstallerPlatform=$arch" "-p:AppPublishDir=$publish" -o $installerOut @signing
+            if ($LASTEXITCODE -ne 0) { throw "MSI build for $rid failed." }
+            $msi = Join-Path $installerOut "PackagePilot-$version-$arch.msi"
+
+            dotnet build (Join-Path $root 'installer\Setup\PackagePilot.Setup.wixproj') -c Release --no-incremental --nologo `
+                "-p:InstallerPlatform=$arch" "-p:MsiPath=$msi" -o $installerOut @signing
+            if ($LASTEXITCODE -ne 0) { throw "Setup build for $rid failed." }
+
+            Copy-Item $msi, (Join-Path $installerOut "PackagePilot-$version-$arch-setup.exe") $release
+        }
+    }
+
     if (-not $SkipMsix) {
         Invoke-Step "MSIX $rid" {
             $msixOut = Join-Path $root "artifacts\msix\$rid\"
@@ -159,11 +197,6 @@ foreach ($rid in $RuntimeIdentifiers) {
 
 # The portable ZIPs are installed with this script, so it ships beside them (and is covered by SHA256SUMS.txt).
 Copy-Item (Join-Path $root 'installer\Install-PackagePilot.ps1') $release
-
-Invoke-Step 'SBOM (CycloneDX)' {
-    dotnet dotnet-CycloneDX $appProject --output $release --filename 'PackagePilot.sbom.cdx.json' --output-format Json `
-        --set-name PackagePilot --set-version $version --set-type Application
-}
 
 Invoke-Step 'Checksums' {
     Get-ChildItem $release -File | Where-Object Name -ne 'SHA256SUMS.txt' | Sort-Object Name | ForEach-Object {

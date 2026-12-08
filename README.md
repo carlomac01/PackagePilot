@@ -231,33 +231,25 @@ Intune's **Collect diagnostics** picks up.
 
 ## <img src="docs/images/icons/installation.svg" height="34" align="top" alt=""> Installation
 
-From the [latest release][releases-link], download `Install-PackagePilot.ps1`, `SHA256SUMS.txt` and the portable
-ZIP for your device (`win-x64` or `win-arm64`). Then, in Windows PowerShell in the download folder:
+Download the installer for your PC from the [latest release][releases-link] and run it:
 
-```powershell
-# Compare these hashes with the lines for the same files in SHA256SUMS.txt
-Get-FileHash .\Install-PackagePilot.ps1, .\PackagePilot-1.0.0-win-x64-portable.zip
-
-# Allow the downloaded script to run, then install for the current user (no admin rights needed)
-Unblock-File .\Install-PackagePilot.ps1
-.\Install-PackagePilot.ps1 -ZipPath .\PackagePilot-1.0.0-win-x64-portable.zip -ExpectedSha256 <hash of the ZIP from SHA256SUMS.txt>
-```
-
-The script adds PackagePilot to the Start menu and to **Settings > Apps > Installed apps**, where you can uninstall
-it. Running it again with a newer ZIP upgrades in place and keeps your settings.
-
-| Other ways | How |
+| Installer | For |
 |---|---|
-| Devices that block unsigned executables | `./build/Install-DevHost.ps1` from a source checkout |
-| MSIX | Not published yet: it needs a production signing certificate (see [installer/README.md][installer-readme]) |
+| `PackagePilot-<version>-x64-setup.exe` | Most Windows PCs |
+| `PackagePilot-<version>-arm64-setup.exe` | Windows on ARM devices |
+| `PackagePilot-<version>-x64.msi` / `-arm64.msi` | The same as Windows Installer packages, for example to deploy with Intune |
 
-You also need Microsoft's Win32 Content Prep Tool, which PackagePilot downloads for you (see [step 2](#getting-started)).
+PackagePilot installs for the current user without administrator rights. It appears in the Start menu and in
+**Settings > Apps > Installed apps**, where you can uninstall it. Running a newer installer upgrades it in place and
+keeps your settings. You also need Microsoft's Win32 Content Prep Tool, which PackagePilot downloads for you (see
+[step 2](#getting-started)).
 
 > [!IMPORTANT]
-> Releases are not code-signed yet, so Windows may warn before running them, and Smart App Control or an
-> organisation's App Control policy can block them. Check each download against `SHA256SUMS.txt`. Each release also
-> carries a GitHub build attestation that proves it was built from this repository:
-> `gh attestation verify <file> --repo carlomac01/PackagePilot`.
+> The installers are not code-signed yet. Windows SmartScreen may say "Windows protected your PC": select
+> **More info**, then **Run anyway**. Smart App Control or an organisation's App Control policy can block them. The
+> release notes list each installer's SHA-256 checksum, and `gh attestation verify <file> --repo carlomac01/PackagePilot`
+> proves it was built from this repository. On devices that block unsigned programs, build from source and use
+> `./build/Install-DevHost.ps1`.
 
 <div align="right">
 

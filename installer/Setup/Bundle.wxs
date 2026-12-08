@@ -1,0 +1,21 @@
+<!-- Copyright (c) 2026 Carlo Cunanan. SPDX-License-Identifier: Apache-2.0 -->
+<!-- PackagePilot setup program: the licence terms and an Install button; installs the per-user MSI (no administrator rights). -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+  <Bundle Name="PackagePilot"
+          Manufacturer="Carlo Cunanan"
+          Version="$(var.ProductVersion)"
+          UpgradeCode="2BB35219-BAA3-40FC-A971-19BF46966EE5"
+          IconSourceFile="..\..\src\PackagePilot.App\Assets\AppIcon.ico"
+          AboutUrl="https://github.com/carlomac01/PackagePilot"
+          HelpUrl="https://github.com/carlomac01/PackagePilot/issues">
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="rtfLicense"
+                                              LicenseFile="..\Assets\License.rtf"
+                                              LogoFile="..\Assets\SetupLogo.png"
+                                              SuppressOptionsUI="yes" />
+    </BootstrapperApplication>
+    <Chain>
+      <MsiPackage SourceFile="$(var.MsiPath)" />
+    </Chain>
+  </Bundle>
+</Wix>

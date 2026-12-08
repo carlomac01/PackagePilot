@@ -1,0 +1,32 @@
+<Project Sdk="WixToolset.Sdk/7.0.1">
+  <!--
+    Builds PackagePilot-<version>-<platform>.msi from a self-contained publish folder. Called by build/Build-Release.ps1:
+      dotnet build installer/Msi -c Release -p:InstallerPlatform=x64 -p:AppPublishDir=<publish folder>
+  -->
+  <PropertyGroup>
+    <!-- The project owner accepted the WiX v7 Open Source Maintenance Fee EULA on 2026-12-08. -->
+    <AcceptEula>wix7</AcceptEula>
+    <OutputName>PackagePilot-$(Version)-$(InstallerPlatform)</OutputName>
+    <!-- AppPublishDir comes from the command line (a global property), so the normalised path gets its own name. -->
+    <AppPublishFolder Condition="'$(AppPublishDir)' != ''">$([MSBuild]::EnsureTrailingSlash('$(AppPublishDir)'))</AppPublishFolder>
+    <DefineConstants>AppPublishDir=$(AppPublishFolder);ProductVersion=$(Version)</DefineConstants>
+    <!--
+      A per-user install keeps files under %LOCALAPPDATA%\Programs. The ICEs below assume roaming profiles and
+      per-machine conventions (HKCU key paths and RemoveFile rows for every folder), which do not apply to a local,
+      per-user app folder.
+      ICE03 rejects the Language values that WiX reads from Microsoft's WinUI DLLs (Microsoft.UI.Xaml*.dll list about 85
+      languages, longer than the column's 20 characters, and some .mui files use language IDs the validator does not
+      know). Windows Installer only compares Language when two files have the same version, so these values are harmless.
+    -->
+    <SuppressIces>ICE03;ICE38;ICE64;ICE91</SuppressIces>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" />
+  </ItemGroup>
+
+  <Target Name="CheckPublishDir" BeforeTargets="Build">
+    <Error Condition="'$(AppPublishFolder)' == '' or !Exists('$(AppPublishFolder)PackagePilot.exe')"
+           Text="Set AppPublishDir to a self-contained PackagePilot publish folder." />
+  </Target>
+</Project>

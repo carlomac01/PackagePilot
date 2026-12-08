@@ -47,6 +47,14 @@ Key:
 | Microsoft.Win32.Registry | 5.0.0 | MIT | |
 | System.Security.AccessControl | 6.0.1 | MIT | |
 
+## Installers (installer/Msi, installer/Setup)
+
+| Package | Version | Use | Licence | Notes |
+|---|---|---|---|---|
+| WixToolset.Sdk | 7.0.1 | Build (MSBuild SDK) | MS-RL source; binaries under the WiX Open Source Maintenance Fee EULA | EULA accepted by the project owner on 2026-12-08 (`AcceptEula` wix7). A fee applies only to users with revenue of at least US$10,000 a year from WiX use. |
+| WixToolset.UI.wixext | 7.0.1 | Ships in the `.msi` (dialog definitions and their custom actions) | as above | Dialog pictures are PackagePilot's own (`tools/AssetGenerator`). |
+| WixToolset.BootstrapperApplications.wixext | 7.0.1 | Ships in the setup `.exe` (Burn engine and standard bootstrapper application) | as above | MS-RL text and the v7.0.1 source link are in THIRD-PARTY-NOTICES.md and the release notes. |
+
 ## Build tools
 
 | Tool | Version | Licence | Use |
@@ -64,10 +72,10 @@ Key:
 
 ## Compliance status
 
-- No GPL, AGPL, LGPL, MPL or other copyleft licence anywhere in the dependency graph.
+- No GPL, AGPL, LGPL or MPL licence anywhere in the dependency graph. The installers (not the app) contain parts of the
 - No non-commercial, field-of-use or source-available terms.
 - Windows App SDK redistribution terms (s.3(b)(ii) end-user terms, s.3(b)(iii) indemnity) were accepted
   by the project owner on 2026-11-04. Legal review of the indemnity is recommended. See
   [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 - `dotnet list package --vulnerable --include-transitive` on 2026-11-04 found no known-vulnerable
-  packages. See the release `vulnerability-report.txt`.
+  packages. `Build-Release.ps1` writes the audit to `vulnerability-report.txt` with every build.
