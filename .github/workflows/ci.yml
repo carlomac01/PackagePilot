@@ -36,6 +36,8 @@ jobs:
         uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Findings are printed (redacted) in the log; no report artifact, so the scan never depends on storage.
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
 
   build:
     runs-on: windows-2025
