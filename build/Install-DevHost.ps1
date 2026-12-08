@@ -18,7 +18,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$WindowsAppSdkVersion = '2.6.4',
+    [string]$WindowsAppSdkVersion = '2.7.0',
     [string]$Publisher = 'Carlo Cunanan',
     [switch]$Uninstall
 )

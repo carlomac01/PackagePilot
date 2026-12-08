@@ -13,11 +13,11 @@ every binary release. The full dependency inventory, including build-time and te
 | Component | Version | Licence | Notice files in release |
 |---|---|---|---|
 | .NET runtime (Microsoft.NETCore.App) | 10.0 (self-contained) | MIT | `licenses/dotnet/LICENSE.txt`, `licenses/dotnet/THIRD-PARTY-NOTICES.txt` |
-| Microsoft.Extensions.DependencyInjection (+ Abstractions) | 10.0.14 | MIT | below |
-| Microsoft.Extensions.Logging (+ Abstractions, Options, Primitives) | 10.0.14 | MIT | below |
+| Microsoft.Extensions.DependencyInjection (+ Abstractions) | 10.0.15 | MIT | below |
+| Microsoft.Extensions.Logging (+ Abstractions, Options, Primitives) | 10.0.15 | MIT | below |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | below |
 | Markdig | 1.6.0 | BSD-2-Clause | below |
-| Windows App SDK (WinUI, Foundation, InteractiveExperiences, Base) | 2.6.5 | Microsoft Software License Terms – Microsoft Windows App SDK | `licenses/WindowsAppSDK/LICENSE.txt`, `NOTICE-WinUI.txt`, `NOTICE-Base.txt` |
+| Windows App SDK (WinUI, Foundation, InteractiveExperiences, Base) | 2.7.0 | Microsoft Software License Terms – Microsoft Windows App SDK | `licenses/WindowsAppSDK/LICENSE.txt`, `NOTICE-WinUI.txt`, `NOTICE-Base.txt` |
 | Microsoft Edge WebView2 loader (WebView2Loader.dll, via WinUI) | 1.0.3719.77 | BSD-style licence (Microsoft Corporation) | `licenses/WebView2/LICENSE.txt`, `licenses/WebView2/NOTICE.txt` |
 | Windows SDK .NET projection (Microsoft.Windows.SDK.NET.dll) | 10.0.19041.57 | Microsoft Windows SDK licence terms (<https://aka.ms/WinSDKLicenseURL>) | see link |
 

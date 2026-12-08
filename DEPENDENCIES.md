@@ -1,6 +1,6 @@
 # Dependency and licence inventory
 
-Last reviewed: 2026-11-04, for PackagePilot 1.0.0. Regenerate the raw data with
+Last reviewed: 2026-11-04, for PackagePilot 1.0.0; versions updated 2026-12-08. Regenerate the raw data with
 `build/Get-DependencyInventory.ps1` after any package change. The machine-readable SBOM is produced
 by `build/Build-Release.ps1` (`artifacts/release/PackagePilot.sbom.cdx.json`, CycloneDX).
 
@@ -17,31 +17,31 @@ Key:
 |---|---|---|---|---|---|---|---|
 | CommunityToolkit.Mvvm | 8.4.2 | Yes | Ships | MIT | NuGet expression; upstream repo CommunityToolkit/dotnet | Yes | MVVM source generators and base classes |
 | Markdig | 1.6.0 | Yes | Ships | BSD-2-Clause | Yes: upstream `license.txt` (xoofx/markdig), Copyright (c) 2016-2026 Alexandre Mutel | Yes, with notice | Renders the shipped documents in the About viewer; HTML rendering disabled; no dependencies on .NET 10. Added 2026-11-12. |
-| Microsoft.Extensions.DependencyInjection | 10.0.14 | Yes | Ships | MIT | NuGet expression; dotnet/runtime | Yes | |
-| Microsoft.Extensions.DependencyInjection.Abstractions | 10.0.14 | No | Ships | MIT | as above | Yes | |
-| Microsoft.Extensions.Logging | 10.0.14 | Yes | Ships | MIT | as above | Yes | |
-| Microsoft.Extensions.Logging.Abstractions | 10.0.14 | Yes | Ships | MIT | as above | Yes | |
-| Microsoft.Extensions.Options | 10.0.14 | No | Ships | MIT | as above | Yes | |
-| Microsoft.Extensions.Primitives | 10.0.14 | No | Ships | MIT | as above | Yes | |
-| Microsoft.WindowsAppSDK.WinUI | 2.6.5 | Yes | Ships | LicenseRef-Microsoft-WindowsAppSDK | Yes: `license.txt` in package | Accepted by owner (2026-11-04) | Proprietary Microsoft terms. Redistribution permitted under s.3 with conditions (end-user terms, indemnity). |
-| Microsoft.WindowsAppSDK.Foundation | 2.6.5 | No | Ships | LicenseRef-Microsoft-WindowsAppSDK | Yes (identical licence file) | Accepted by owner (2026-11-04) | |
-| Microsoft.WindowsAppSDK.InteractiveExperiences | 2.6.5 | No | Ships | LicenseRef-Microsoft-WindowsAppSDK | Yes | Accepted by owner (2026-11-04) | |
-| Microsoft.WindowsAppSDK.Base | 2.6.5 | No | Build | LicenseRef-Microsoft-WindowsAppSDK | Yes | Build-only | MSBuild targets |
+| Microsoft.Extensions.DependencyInjection | 10.0.15 | Yes | Ships | MIT | NuGet expression; dotnet/runtime | Yes | |
+| Microsoft.Extensions.DependencyInjection.Abstractions | 10.0.15 | No | Ships | MIT | as above | Yes | |
+| Microsoft.Extensions.Logging | 10.0.15 | Yes | Ships | MIT | as above | Yes | |
+| Microsoft.Extensions.Logging.Abstractions | 10.0.15 | Yes | Ships | MIT | as above | Yes | |
+| Microsoft.Extensions.Options | 10.0.15 | No | Ships | MIT | as above | Yes | |
+| Microsoft.Extensions.Primitives | 10.0.15 | No | Ships | MIT | as above | Yes | |
+| Microsoft.WindowsAppSDK.WinUI | 2.7.0 | Yes | Ships | LicenseRef-Microsoft-WindowsAppSDK | Yes: `license.txt` in package | Accepted by owner (2026-11-04) | Proprietary Microsoft terms. Redistribution permitted under s.3 with conditions (end-user terms, indemnity). |
+| Microsoft.WindowsAppSDK.Foundation | 2.7.0 | No | Ships | LicenseRef-Microsoft-WindowsAppSDK | Yes (identical licence file) | Accepted by owner (2026-11-04) | |
+| Microsoft.WindowsAppSDK.InteractiveExperiences | 2.7.0 | No | Ships | LicenseRef-Microsoft-WindowsAppSDK | Yes | Accepted by owner (2026-11-04) | |
+| Microsoft.WindowsAppSDK.Base | 2.7.0 | No | Build | LicenseRef-Microsoft-WindowsAppSDK | Yes | Build-only | MSBuild targets |
 | Microsoft.Web.WebView2 | 1.0.3719.77 | No | Ships (WebView2Loader.dll) | BSD-3-Clause-style (Microsoft) | Yes: `LICENSE.txt` in package | Yes, with notice | Pulled in by WinUI; PackagePilot does not use WebView2 |
-| Microsoft.Windows.SDK.BuildTools | 10.0.28000.2957 | Yes | Build | LicenseRef-Microsoft-WindowsSDK | URL only (aka.ms/WinSDKLicenseURL) | Build-only | makepri / makeappx tooling |
+| Microsoft.Windows.SDK.BuildTools | 10.0.28000.3231 | Yes | Build | LicenseRef-Microsoft-WindowsSDK | URL only (aka.ms/WinSDKLicenseURL) | Build-only | makepri / makeappx tooling |
 | Microsoft.Windows.SDK.BuildTools.MSIX | 1.7.251221100 | No | Build | LicenseRef-Microsoft-WindowsSDK | `sdk_license.txt` in package | Build-only | MSIX packaging targets |
 | Microsoft.Windows.SDK.NET.Ref (Microsoft.Windows.SDK.NET.dll) | 10.0.19041.57 | Implicit (.NET SDK) | Ships | LicenseRef-Microsoft-WindowsSDK | URL only | Redistributable runtime projection; review recommended | Added automatically by the .NET SDK for `-windows10.0.x` target frameworks |
-| Microsoft.NETCore.App runtime pack | 10.0.14 | Implicit | Ships (self-contained) | MIT | Yes: `LICENSE.TXT` and `THIRD-PARTY-NOTICES.TXT` in pack | Yes | Notices copied into `licenses/dotnet` |
-| Microsoft.WindowsAppSDK.Runtime | 2.6.4 | DevHost flavour only | Never shipped | LicenseRef-Microsoft-WindowsAppSDK | Yes | n/a | Local UI verification only (see docs/DEVELOPMENT.md) |
+| Microsoft.NETCore.App runtime pack | 10.0.15 | Implicit | Ships (self-contained) | MIT | Yes: `LICENSE.TXT` and `THIRD-PARTY-NOTICES.TXT` in pack | Yes | Notices copied into `licenses/dotnet` |
+| Microsoft.WindowsAppSDK.Runtime | 2.7.0 | DevHost flavour only | Never shipped | LicenseRef-Microsoft-WindowsAppSDK | Yes | n/a | Local UI verification only (see docs/DEVELOPMENT.md) |
 
 ## Tests (tests/*) – never distributed
 
 | Package | Version | Licence | Notes |
 |---|---|---|---|
-| xunit.v3 (+ assert, common, core.mtp-v2, extensibility.core, mtp-v2, runner.common, runner.inproc.console) | 4.0.2 | Apache-2.0 | Test framework |
-| xunit.analyzers | 2.2.0 | Apache-2.0 | |
-| Microsoft.Testing.Platform (+ MSBuild, TrxReport.Abstractions) | 2.5.1 | MIT | Test host |
-| Microsoft.Testing.Extensions.Telemetry | 2.5.1 | MIT | Test-host telemetry. Opt out with `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` (set in CI). |
+| xunit.v3 (+ assert, common, core.mtp-v2, extensibility.core, mtp-v2, runner.common, runner.inproc.console) | 4.0.4 | Apache-2.0 | Test framework |
+| xunit.analyzers | 2.4.0 | Apache-2.0 | |
+| Microsoft.Testing.Platform (+ MSBuild, TrxReport.Abstractions) | 2.5.3 | MIT | Test host |
+| Microsoft.Testing.Extensions.Telemetry | 2.5.3 | MIT | Test-host telemetry. Opt out with `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` (set in CI). |
 | Microsoft.ApplicationInsights | 2.23.0 | MIT | Transitive dependency of the telemetry extension |
 | Microsoft.Bcl.AsyncInterfaces | 6.0.0 | MIT | |
 | Microsoft.Win32.Registry | 5.0.0 | MIT | |

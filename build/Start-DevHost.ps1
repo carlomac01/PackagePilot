@@ -12,7 +12,7 @@
     The DevHost flavour is for local verification only. Release builds are self-contained and signed.
 
 .PARAMETER WindowsAppSdkVersion
-    Windows App SDK version matching a Windows App Runtime installed on this computer (default 2.6.4).
+    Windows App SDK version matching a Windows App Runtime installed on this computer (default 2.7.0).
 
 .PARAMETER NoBuild
     Start the existing DevHost build without rebuilding.
@@ -25,7 +25,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$WindowsAppSdkVersion = '2.6.4',
+    [string]$WindowsAppSdkVersion = '2.7.0',
     [string]$Configuration = 'Debug',
     [switch]$NoBuild,
     [switch]$NoStart,

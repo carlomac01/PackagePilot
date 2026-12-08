@@ -21,7 +21,7 @@
     <WindowsPackageType Condition="'$(PackagingMode)' != 'Msix'">None</WindowsPackageType>
     <WindowsAppSDKSelfContained Condition="'$(DevHostBuild)' != 'true'">true</WindowsAppSDKSelfContained>
     <WindowsAppSDKSelfContained Condition="'$(DevHostBuild)' == 'true'">false</WindowsAppSDKSelfContained>
-    <DevHostWindowsAppSdkVersion Condition="'$(DevHostWindowsAppSdkVersion)' == ''">2.6.4</DevHostWindowsAppSdkVersion>
+    <DevHostWindowsAppSdkVersion Condition="'$(DevHostWindowsAppSdkVersion)' == ''">2.7.0</DevHostWindowsAppSdkVersion>
     <DefineConstants Condition="'$(DevHostBuild)' == 'true'">$(DefineConstants);DEVHOST</DefineConstants>
     <EnableMsixTooling>true</EnableMsixTooling>
     <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
@@ -76,7 +76,7 @@
     (Windows App SDK licence s.3(b) and s.4(c); WebView2 BSD notice; .NET runtime notices).
   -->
   <PropertyGroup>
-    <WindowsAppSdkNoticeVersion>2.6.5</WindowsAppSdkNoticeVersion>
+    <WindowsAppSdkNoticeVersion>2.7.0</WindowsAppSdkNoticeVersion>
     <WebView2NoticeVersion>1.0.3719.77</WebView2NoticeVersion>
   </PropertyGroup>
   <ItemGroup Condition="'$(DevHostBuild)' != 'true'">

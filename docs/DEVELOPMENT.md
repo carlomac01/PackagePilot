@@ -66,7 +66,7 @@ This installs to `%LOCALAPPDATA%\Programs\PackagePilot-DevHost` and the shortcut
 
 The **DevHost** flavour (`-p:DevHostBuild=true`) is for local use only and is never shipped:
 
-- It is framework-dependent on the installed Windows App Runtime. By default it pins version 2.6.4;
+- It is framework-dependent on the installed Windows App Runtime. By default it pins version 2.7.0;
   change it with `-WindowsAppSdkVersion`.
 - It builds into `artifacts/devhost`, separate from normal output.
 - The UI and logic are identical to the release flavour. Only deployment differs.

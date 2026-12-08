@@ -27,7 +27,7 @@ PackagePilot.Core           Domain model, validation, script generation, payload
 | Concern | Choice | Rationale |
 |---|---|---|
 | Runtime | .NET 10 (LTS) | Latest supported LTS |
-| UI | WinUI 3 / Windows App SDK 2.6 | Preferred stack for new Windows 11 apps; native Fluent controls (NavigationView, InfoBar, Mica) |
+| UI | WinUI 3 / Windows App SDK 2.7 | Preferred stack for new Windows 11 apps; native Fluent controls (NavigationView, InfoBar, Mica) |
 | MVVM | CommunityToolkit.Mvvm 8.4 | MIT, source-generated, no reflection |
 | DI / logging | Microsoft.Extensions.* | MIT, standard |
 | Tests | xUnit v3 on Microsoft.Testing.Platform; UI Automation | Apache-2.0; UIA is built into Windows |
