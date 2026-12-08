@@ -11,8 +11,8 @@
 Please **do not** report security vulnerabilities in public issues.
 
 Report privately through GitHub's **private vulnerability reporting** (the repository's *Security* tab,
-then *Report a vulnerability*). The maintainers must enable this when the repository is published. Please
-include:
+then *Report a vulnerability*, or go to
+<https://github.com/carlomac01/PackagePilot/security/advisories/new>). Please include:
 
 - the PackagePilot version and Windows version
 - steps to reproduce, or a proof of concept
