@@ -80,3 +80,5 @@ jobs:
             artifacts/release/
             artifacts/test-results/
           if-no-files-found: error
+          # Keep CI builds for a week; tagged releases are published separately.
+          retention-days: 7

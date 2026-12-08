@@ -12,7 +12,7 @@ public sealed class AppProjectSerializerTests
     private static AppInstallDefinition Full(TempDirectory temp) => AppInstallValidatorTests.Valid(temp) with
     {
         Publisher = "Fabrikam Software",
-        LicenseKey = "NEVER-ON-DISK-123",
+        LicenseKey = "NEVER-ON-DISK-123", // Made-up test value, not a secret. gitleaks:allow
         InstallerArguments = "/S /KEY={LicenseKey}",
         SupportingItems = [ContentItem.FromPath(temp.CreateFile("src\\config.json", "{}"))],
         BeforeSteps =

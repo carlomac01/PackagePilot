@@ -403,7 +403,7 @@ public sealed class AppPackageBuilderTests
         var builder = new AppPackageBuilder(toolService, new PackagePilot.Core.Tooling.ProcessRunner(), paths, TimeProvider.System, TestPaths.Logger<AppPackageBuilder>());
         var definition = AppInstallValidatorTests.Valid(temp) with
         {
-            LicenseKey = "BUILD-SECRET-42",
+            LicenseKey = "BUILD-SECRET-42", // Made-up test value, not a secret. gitleaks:allow
             InstallerArguments = "/S /KEY={LicenseKey}",
             SupportingItems = [ContentItem.FromPath(temp.CreateFile("src\\config.json", "{}"))],
         };

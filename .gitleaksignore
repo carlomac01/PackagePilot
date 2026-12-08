@@ -1,0 +1,4 @@
+# Findings in the first commit that are test data, not secrets (format: commit:file:rule:line).
+# Made-up licence keys used by unit tests; later commits mark them inline with "gitleaks:allow".
+55c67a79604e021f12bea8ec045e6d729d7158bf:tests/PackagePilot.Tests/Core/AppInstallTests.cs:generic-api-key:406
+55c67a79604e021f12bea8ec045e6d729d7158bf:tests/PackagePilot.Tests/Core/AppProjectSerializerTests.cs:generic-api-key:15
